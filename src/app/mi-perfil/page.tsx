@@ -22,7 +22,6 @@ import type { Medicamento, PerfilMedicoRow, PerfilPacienteRow, RolUsuario } from
 import { LoginModal } from "@/components/auth/login-modal";
 import { StudyManager } from "@/components/estudios/study-manager";
 import { Navbar } from "@/components/layout/navbar";
-import { VerificacionMedicoBadge } from "@/components/shared/verificacion-medico-badge";
 import { apiFetch } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
@@ -201,7 +200,6 @@ export default function MiPerfilPage() {
                   {data.perfil_medico?.especialidad ?? "Especialidad no cargada"}
                 </p>
               </div>
-              <VerificacionMedicoBadge className="flex-shrink-0" perfil={data.perfil_medico} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center mb-4">
               <div className="bg-gray-50 rounded-xl py-3">

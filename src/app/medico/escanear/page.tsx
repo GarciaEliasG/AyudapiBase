@@ -25,7 +25,6 @@ import { useEffect, useState } from "react";
 import type { PerfilMedicoRow } from "@/lib/supabase/database";
 
 import { LoginModal } from "@/components/auth/login-modal";
-import { VerificacionMedicoBadge } from "@/components/shared/verificacion-medico-badge";
 import { apiFetch } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { createBrowserClient } from "@/lib/supabase/browser";
@@ -351,7 +350,6 @@ export default function MedicoEscanearPage() {
               </p>
             </div>
           </div>
-          <VerificacionMedicoBadge className="self-start sm:self-auto" perfil={medico?.perfil} />
         </div>
 
         <section className="rounded-2xl text-white p-5 sm:p-7 mb-6" style={{ background: "#2563EB" }}>
