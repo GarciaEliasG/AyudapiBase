@@ -24,6 +24,7 @@ const nextConfig = {
       { source: "/mi-perfil", headers: noStore },
       { source: "/crear-perfil", headers: noStore },
       { source: "/medico/:path*", headers: noStore },
+      { source: "/institucional/:path*", headers: noStore },
       { source: "/e/:path*", headers: noStore },
       { source: "/auth/:path*", headers: noStore },
     ];

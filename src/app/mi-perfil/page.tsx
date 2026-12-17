@@ -2,7 +2,6 @@
 
 import {
   AlertTriangle,
-  Building2,
   ChevronRight,
   Download,
   Loader2,
@@ -23,6 +22,7 @@ import type { Medicamento, PerfilMedicoRow, PerfilPacienteRow, RolUsuario } from
 import { LoginModal } from "@/components/auth/login-modal";
 import { StudyManager } from "@/components/estudios/study-manager";
 import { Navbar } from "@/components/layout/navbar";
+import { VerificacionMedicoBadge } from "@/components/shared/verificacion-medico-badge";
 import { apiFetch } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
@@ -44,9 +44,7 @@ export default function MiPerfilPage() {
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState<PerfilResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [institucionId, setInstitucionId] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [obraSocial, setObraSocial] = useState("");
   const [showLogin, setShowLogin] = useState(false);
 
   useEffect(() => {
@@ -162,32 +160,6 @@ export default function MiPerfilPage() {
     URL.revokeObjectURL(url);
   }
 
-  async function handleAsociar() {
-    if (!institucionId.trim()) {
-      setError("Ingresá el id de la institución.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setMessage(null);
-    try {
-      await apiFetch("/api/profile/paciente/asociar-institucion", session, {
-        body: JSON.stringify({
-          institucion_id: institucionId.trim(),
-          obra_social: obraSocial.trim() || undefined,
-        }),
-        method: "POST",
-      });
-      setMessage("Institución asociada correctamente.");
-      setInstitucionId("");
-      setObraSocial("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo asociar la institución.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const perfil = data?.perfil ?? null;
   const condiciones = [
     ...(perfil?.alergias ?? []),
@@ -229,11 +201,9 @@ export default function MiPerfilPage() {
                   {data.perfil_medico?.especialidad ?? "Especialidad no cargada"}
                 </p>
               </div>
-              <span className="flex items-center gap-1 border border-emerald-300 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full flex-shrink-0">
-                Acceso auditado
-              </span>
+              <VerificacionMedicoBadge className="flex-shrink-0" perfil={data.perfil_medico} />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center mb-4">
               <div className="bg-gray-50 rounded-xl py-3">
                 <p className="text-xs text-gray-400">DNI</p>
                 <p className="font-semibold text-gray-900 text-sm break-all">{data.perfil_medico?.dni ?? "—"}</p>
@@ -242,14 +212,7 @@ export default function MiPerfilPage() {
                 <p className="text-xs text-gray-400">Contacto</p>
                 <p className="font-semibold text-gray-900 text-sm">{data.perfil_medico?.telefono_contacto ?? "—"}</p>
               </div>
-              <div className="bg-gray-50 rounded-xl py-3">
-                <p className="text-xs text-gray-400">Verificación SISA</p>
-                <p className="font-semibold text-gray-900 text-sm">{data.perfil_medico?.estado_verificacion ?? "pendiente"}</p>
-              </div>
             </div>
-            <p className="text-xs text-gray-400 mb-4 text-center">
-              Verificación SISA: {data.perfil_medico?.estado_verificacion ?? "pendiente"} · Especialidad: {data.perfil_medico?.especialidad ?? "—"}
-            </p>
             <Link
               className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
               href="/medico/escanear"
@@ -353,37 +316,6 @@ export default function MiPerfilPage() {
         )}
 
         <StudyManager />
-
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm mb-5">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-violet-50 rounded-xl flex items-center justify-center">
-              <Building2 className="text-violet-600" size={18} />
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900">Asociar obra social / institución</h3>
-              <p className="text-sm text-gray-500">Vinculá tu perfil con tu cobertura médica</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <input
-              className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setInstitucionId(e.target.value)}
-              placeholder="ID de la institución"
-              type="text"
-              value={institucionId}
-            />
-            <input
-              className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setObraSocial(e.target.value)}
-              placeholder="Obra social (ej: OSDE)"
-              type="text"
-              value={obraSocial}
-            />
-          </div>
-          <button className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors w-full sm:w-auto px-6" disabled={busy} onClick={handleAsociar}>
-            Asociar institución
-          </button>
-        </div>
       </div>
     </div>
   );

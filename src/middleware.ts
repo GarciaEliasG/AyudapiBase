@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { opcionesCookieSesion } from "@/lib/supabase/cookie-options";
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -21,7 +23,7 @@ export async function middleware(request: NextRequest) {
         }
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, opcionesCookieSesion(options));
         }
       },
     },
@@ -38,6 +40,7 @@ export async function middleware(request: NextRequest) {
     ruta.startsWith("/mi-perfil") ||
     ruta.startsWith("/crear-perfil") ||
     ruta.startsWith("/medico/") ||
+    ruta.startsWith("/institucional/") ||
     ruta.startsWith("/auth/") ||
     ruta.startsWith("/e/");
   if (esCritica) {

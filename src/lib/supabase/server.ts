@@ -2,6 +2,8 @@ import { createServerClient as createSsrServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
+import { opcionesCookieSesion } from "@/lib/supabase/cookie-options";
+
 export type ServerSupabaseClient = SupabaseClient;
 
 function requiredEnv(name: string): string {
@@ -42,7 +44,7 @@ export async function createServerSupabaseClient(): Promise<ServerSupabaseClient
         setAll(cookiesToSet) {
           try {
             for (const { name, value, options } of cookiesToSet) {
-              cookieStore.set(name, value, options);
+              cookieStore.set(name, value, opcionesCookieSesion(options));
             }
           } catch {
             // Llamado desde un Server Component: el refresh ya lo hace el middleware.

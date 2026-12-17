@@ -25,13 +25,11 @@ import { useEffect, useState } from "react";
 import type { PerfilMedicoRow } from "@/lib/supabase/database";
 
 import { LoginModal } from "@/components/auth/login-modal";
+import { VerificacionMedicoBadge } from "@/components/shared/verificacion-medico-badge";
 import { apiFetch } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/use-session";
 import { createBrowserClient } from "@/lib/supabase/browser";
-import {
-  esMedicoPendienteInformativo,
-  perfilMedicoOperativo,
-} from "@/lib/validation/profile";
+import { perfilMedicoOperativo } from "@/lib/validation/profile";
 
 // Panel con datos de pacientes: render dinámico por solicitud.
 // Junto con `cache: no-store` evita historiales precargados entre médicos.
@@ -333,15 +331,6 @@ export default function MedicoEscanearPage() {
       </header>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-        {medico && esMedicoPendienteInformativo(medico.perfil) && (
-          <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 mb-6 flex items-start gap-2">
-            <Shield className="text-blue-600 flex-shrink-0 mt-0.5" size={14} />
-            <p className="text-xs text-blue-800 leading-relaxed">
-              <strong>Verificación pendiente:</strong> estás operando con acceso
-              completo. Tu DNI se validará contra el padrón SISA/REFEPS.
-            </p>
-          </div>
-        )}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 bg-blue-50 rounded-full flex items-center justify-center flex-shrink-0">
@@ -362,9 +351,7 @@ export default function MedicoEscanearPage() {
               </p>
             </div>
           </div>
-          <span className="self-start sm:self-auto flex items-center gap-1.5 border border-emerald-300 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full flex-shrink-0">
-            <Shield size={11} /> Acceso auditado
-          </span>
+          <VerificacionMedicoBadge className="self-start sm:self-auto" perfil={medico?.perfil} />
         </div>
 
         <section className="rounded-2xl text-white p-5 sm:p-7 mb-6" style={{ background: "#2563EB" }}>
