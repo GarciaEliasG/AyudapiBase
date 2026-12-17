@@ -1,20 +1,18 @@
-/**
- * Cliente Supabase de navegador (singleton).
- *
- * Nota de seguridad / persistencia: `@supabase/ssr` gestiona la sesión vía
- * cookies (sincronizadas con el middleware y los Server Components) e ignora
- * la opción `auth.storage`, por lo que NO se le inyecta `sessionStorage` aquí:
- * hacerlo no tendría efecto y rompería el SSR. La política "cerrar la
- * pestaña/navegador destruye la sesión" se aplica en
- * `@/lib/auth/persistencia-sesion` + `@/lib/auth/use-session`: cada pestaña
- * nueva sin marcador destruye la sesión heredada con `signOut()`.
- */
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { createBrowserClient as createSsrBrowserClient } from "@supabase/ssr";
+import {
+  createBrowserClient as createSsrBrowserClient,
+  type CookieOptions,
+} from "@supabase/ssr";
+import { parse } from "cookie";
+
+import { opcionesCookieSesion } from "@/lib/supabase/cookie-options";
 
 let browserClient: SupabaseClient | null = null;
+
+function eliminarCookie(nombre: string, options: CookieOptions): void {
+  document.cookie = `${nombre}=; Max-Age=0; Path=${options.path ?? "/"}`;
+}
 
 export function createBrowserClient(): SupabaseClient {
   if (browserClient) {
@@ -25,6 +23,35 @@ export function createBrowserClient(): SupabaseClient {
   if (!url || !anonKey) {
     throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY en el entorno.");
   }
-  browserClient = createSsrBrowserClient(url, anonKey);
+  browserClient = createSsrBrowserClient(url, anonKey, {
+    cookies: {
+      getAll() {
+        return Object.entries(parse(document.cookie)).map(([name, value]) => ({
+          name,
+          value: value ?? "",
+        }));
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          if (!value) {
+            eliminarCookie(name, options);
+            continue;
+          }
+          const { sameSite, path, domain, secure } = opcionesCookieSesion(options);
+          const partes = [`${name}=${value}`, `Path=${path ?? "/"}`];
+          if (sameSite) {
+            partes.push(`SameSite=${sameSite === "lax" ? "Lax" : sameSite === "strict" ? "Strict" : "None"}`);
+          }
+          if (domain) {
+            partes.push(`Domain=${domain}`);
+          }
+          if (secure) {
+            partes.push("Secure");
+          }
+          document.cookie = partes.join("; ");
+        }
+      },
+    },
+  });
   return browserClient;
 }

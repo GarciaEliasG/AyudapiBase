@@ -1,5 +1,6 @@
 import type {
   Medicamento,
+  PerfilMedicoRow,
   PerfilPacienteRow,
   RolUsuario,
 } from "@/lib/supabase/database";
@@ -35,7 +36,7 @@ type PerfilPacienteConSensibles = PerfilPacienteRow & {
 interface ProfileGetResponse {
   perfil: PerfilPacienteConSensibles | null;
   perfil_institucion: unknown | null;
-  perfil_medico: unknown | null;
+  perfil_medico: PerfilMedicoRow | null;
   rol: RolUsuario;
 }
 
@@ -138,7 +139,27 @@ export async function GET(req: Request) {
     if (error) {
       return jsonError(error.message, 500, error.code);
     }
-    respuesta.perfil_medico = data;
+    if (data) {
+      const medico = data as PerfilMedicoRow;
+      const dniPaciente = respuesta.perfil?.dni?.trim() ?? null;
+      if (!medico.dni && dniPaciente) {
+        const { error: syncError } = await admin
+          .from("perfiles_medico")
+          .update({
+            dni: dniPaciente,
+            estado_verificacion: "verificado",
+            invite_modo: null,
+          })
+          .eq("usuario_id", user.id)
+          .is("dni", null);
+        if (!syncError) {
+          medico.dni = dniPaciente;
+          medico.estado_verificacion = "verificado";
+          medico.invite_modo = null;
+        }
+      }
+      respuesta.perfil_medico = medico;
+    }
   }
   if (roles.includes("institucion")) {
     const { data, error } = await admin
